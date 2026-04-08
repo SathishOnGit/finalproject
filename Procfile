@@ -1,0 +1,1 @@
+web: gunicorn talentbridge.wsgi --log-file -
