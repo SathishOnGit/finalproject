@@ -1,0 +1,95 @@
+{% extends 'recruitment/base.html' %}
+{% block title %}Apply for {{ job.title }} - TalentBridge{% endblock %}
+
+{% block content %}
+<div class="py-4" style="background:var(--primary);">
+  <div class="container">
+    <h2 style="color:#fff;font-family:'Syne',sans-serif;font-weight:800;margin-bottom:.25rem;">Apply for {{ job.title }}</h2>
+    <p style="color:rgba(255,255,255,0.8);">{{ job.employer.employer_profile.company_name }} &bull; {{ job.location }}</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+      <div class="col-lg-7">
+        <div class="card">
+          <div class="card-header"><i class="fas fa-paper-plane me-2"></i>Submit Your Application</div>
+          <div class="card-body p-4">
+            <form method="POST" enctype="multipart/form-data">
+              {% csrf_token %}
+              <div class="mb-4">
+                <label class="form-label">Cover Letter</label>
+                {{ form.cover_letter }}
+                <div class="form-text">Explain why you're the perfect candidate for this role. Mention your relevant skills and experience.</div>
+                {% if form.cover_letter.errors %}<div class="text-danger small mt-1">{{ form.cover_letter.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="mb-4">
+                <label class="form-label">Resume / CV</label>
+                {% if user.jobseeker_profile.resume %}
+                <div class="alert alert-info mb-2" style="font-size:.85rem;">
+                  <i class="fas fa-file-pdf me-2"></i>Using profile resume. Upload new one to replace.
+                  <a href="{{ user.jobseeker_profile.resume.url }}" target="_blank" class="ms-2">View current</a>
+                </div>
+                {% endif %}
+                {{ form.resume }}
+                <div class="form-text">PDF, DOC, DOCX up to 5MB</div>
+              </div>
+              <div class="d-flex gap-3">
+                <button type="submit" class="btn btn-primary btn-lg">
+                  <i class="fas fa-paper-plane me-2"></i>Submit Application
+                </button>
+                <a href="{% url 'job_detail' job.pk %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header"><i class="fas fa-briefcase me-2"></i>Job Summary</div>
+          <div class="card-body">
+            <h6 style="font-family:'Syne',sans-serif;font-weight:700;">{{ job.title }}</h6>
+            <p class="text-muted small">{{ job.employer.employer_profile.company_name }}</p>
+            <hr>
+            <div class="d-flex flex-column gap-2">
+              <div class="d-flex justify-content-between small">
+                <span class="text-muted">Location</span><span class="fw-600">{{ job.location }}</span>
+              </div>
+              <div class="d-flex justify-content-between small">
+                <span class="text-muted">Type</span><span class="fw-600">{{ job.get_job_type_display }}</span>
+              </div>
+              <div class="d-flex justify-content-between small">
+                <span class="text-muted">Experience</span><span class="fw-600">{{ job.get_experience_level_display }}</span>
+              </div>
+              <div class="d-flex justify-content-between small">
+                <span class="text-muted">Salary</span><span class="fw-600">{{ job.get_salary_range }}</span>
+              </div>
+            </div>
+            <hr>
+            <div class="mb-2 small text-muted">Required Skills:</div>
+            <div class="d-flex flex-wrap gap-1">
+              {% for skill in job.get_skills_list %}
+              <span class="badge badge-primary">{{ skill }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-3" style="background:rgba(22,163,74,0.05);border-color:rgba(22,163,74,0.2);">
+          <div class="card-body">
+            <h6 style="font-family:'Syne',sans-serif;font-weight:700;color:var(--success);"><i class="fas fa-lightbulb me-2"></i>Tips for Success</h6>
+            <ul class="small text-muted mb-0" style="padding-left:1.2rem;">
+              <li class="mb-1">Tailor your cover letter to this specific role</li>
+              <li class="mb-1">Highlight relevant skills and achievements</li>
+              <li class="mb-1">Keep your resume updated and formatted</li>
+              <li>Double-check all information before submitting</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

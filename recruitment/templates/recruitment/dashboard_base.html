@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard - TalentBridge{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌉</text></svg>">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="{% static 'recruitment/css/main.css' %}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<aside class="dashboard-sidebar">
+  <div class="sidebar-brand">Talent<span>Bridge</span></div>
+  <div class="sidebar-user">
+    <div class="sidebar-avatar">{{ user.first_name.0 }}{{ user.last_name.0 }}</div>
+    <div>
+      <div class="sidebar-user-name">{{ user.get_full_name }}</div>
+      <div class="sidebar-user-role">
+        {% if user.profile.is_employer %}<i class="fas fa-building"></i> Employer
+        {% else %}<i class="fas fa-user"></i> Job Seeker{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Main</div>
+    <a href="{% url 'dashboard' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="fas fa-home"></i> Dashboard
+    </a>
+
+    {% if user.profile.is_employer %}
+    <div class="sidebar-section-label">Employer</div>
+    <a href="{% url 'post_job' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'post_job' %}active{% endif %}">
+      <i class="fas fa-plus-circle"></i> Post a Job
+    </a>
+    <a href="{% url 'employer_jobs' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'employer_jobs' %}active{% endif %}">
+      <i class="fas fa-briefcase"></i> My Job Listings
+    </a>
+    {% else %}
+    <div class="sidebar-section-label">Job Seeker</div>
+    <a href="{% url 'job_list' %}" class="sidebar-nav-item">
+      <i class="fas fa-search"></i> Browse Jobs
+    </a>
+    <a href="{% url 'my_applications' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'my_applications' %}active{% endif %}">
+      <i class="fas fa-file-alt"></i> My Applications
+    </a>
+    <a href="{% url 'saved_jobs' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'saved_jobs' %}active{% endif %}">
+      <i class="fas fa-bookmark"></i> Saved Jobs
+    </a>
+    {% endif %}
+
+    <div class="sidebar-section-label">Account</div>
+    <a href="{% url 'edit_profile' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'edit_profile' %}active{% endif %}">
+      <i class="fas fa-user-edit"></i> Edit Profile
+    </a>
+    <a href="{% url 'notifications' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+      <i class="fas fa-bell"></i> Notifications
+      {% if unread_notifications %}<span class="nav-badge ms-auto">{{ unread_notifications }}</span>{% endif %}
+    </a>
+    <a href="{% url 'company_list' %}" class="sidebar-nav-item">
+      <i class="fas fa-building"></i> Companies
+    </a>
+    <a href="{% url 'job_list' %}" class="sidebar-nav-item">
+      <i class="fas fa-list"></i> All Jobs
+    </a>
+    <div class="sidebar-section-label"></div>
+    <a href="{% url 'home' %}" class="sidebar-nav-item">
+      <i class="fas fa-globe"></i> Public Site
+    </a>
+    <a href="{% url 'logout' %}" class="sidebar-nav-item" style="color:rgba(255,100,100,0.8);">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+  </nav>
+</aside>
+
+<div class="main-content">
+  <div class="topbar">
+    <h4>{% block page_title %}Dashboard{% endblock %}</h4>
+    <div class="d-flex align-items-center gap-3">
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} py-1 px-3 mb-0 small" style="border-radius:20px;">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      <a href="{% url 'notifications' %}" class="btn btn-outline-secondary btn-sm position-relative">
+        <i class="fas fa-bell"></i>
+        {% if unread_notifications %}
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.6rem;">{{ unread_notifications }}</span>
+        {% endif %}
+      </a>
+      <a href="{% url 'edit_profile' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-user"></i> Profile</a>
+    </div>
+  </div>
+  <div class="content-area">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

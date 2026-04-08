@@ -1,0 +1,224 @@
+{% extends 'recruitment/dashboard_base.html' %}
+{% block title %}Dashboard - TalentBridge{% endblock %}
+{% block page_title %}
+  Welcome back, {{ user.first_name }}! 👋
+{% endblock %}
+
+{% block content %}
+
+{% if user.profile.is_employer %}
+<!-- EMPLOYER DASHBOARD -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="fas fa-briefcase"></i></div>
+      <div><div class="stat-value">{{ total_jobs }}</div><div class="stat-label">Active Jobs</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon orange"><i class="fas fa-file-alt"></i></div>
+      <div><div class="stat-value">{{ total_applications }}</div><div class="stat-label">Total Applications</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon purple"><i class="fas fa-star"></i></div>
+      <div><div class="stat-value">{{ shortlisted }}</div><div class="stat-label">Shortlisted</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+      <div><div class="stat-value">{{ selected }}</div><div class="stat-label">Selected</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-briefcase me-2 text-primary"></i>My Job Listings</span>
+        <a href="{% url 'post_job' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Post Job</a>
+      </div>
+      <div class="card-body p-0">
+        {% for job in posted_jobs %}
+        <div class="d-flex align-items-center gap-3 p-3 border-bottom">
+          <div class="flex-grow-1">
+            <a href="{% url 'job_detail' job.pk %}" class="fw-700" style="font-family:'Syne',sans-serif;font-weight:700;color:var(--primary);text-decoration:none;">{{ job.title }}</a>
+            <div class="small text-muted">{{ job.location }} &bull; {{ job.get_job_type_display }}</div>
+          </div>
+          <div class="text-center">
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--primary-light);">{{ job.application_count }}</div>
+            <div class="small text-muted">Applicants</div>
+          </div>
+          <div class="d-flex gap-1">
+            <a href="{% url 'manage_applications' job.pk %}" class="btn btn-outline-primary btn-sm">Manage</a>
+            <a href="{% url 'edit_job' job.pk %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-edit"></i></a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+          <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+          <p class="text-muted">No jobs posted yet.</p>
+          <a href="{% url 'post_job' %}" class="btn btn-primary">Post Your First Job</a>
+        </div>
+        {% endfor %}
+        {% if posted_jobs %}
+        <div class="p-3 text-center">
+          <a href="{% url 'employer_jobs' %}" class="btn btn-outline-primary btn-sm">View All Jobs</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-users me-2 text-primary"></i>Recent Applications</div>
+      <div class="card-body p-0">
+        {% for app in recent_applications %}
+        <div class="d-flex align-items-center gap-3 p-3 border-bottom">
+          <div class="sidebar-avatar" style="width:36px;height:36px;font-size:.8rem;flex-shrink:0;">
+            {{ app.applicant.first_name.0 }}{{ app.applicant.last_name.0 }}
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-600 small">{{ app.applicant.get_full_name }}</div>
+            <div class="small text-muted">{{ app.job.title }}</div>
+          </div>
+          <span class="badge badge-{{ app.get_status_color }} status-{{ app.status }}">{{ app.get_status_display }}</span>
+        </div>
+        {% empty %}
+        <div class="text-center py-4"><p class="text-muted small">No applications yet.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<!-- JOB SEEKER DASHBOARD -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="fas fa-paper-plane"></i></div>
+      <div><div class="stat-value">{{ total_applications }}</div><div class="stat-label">Applied</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon orange"><i class="fas fa-search"></i></div>
+      <div><div class="stat-value">{{ under_review }}</div><div class="stat-label">Under Review</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon purple"><i class="fas fa-star"></i></div>
+      <div><div class="stat-value">{{ shortlisted }}</div><div class="stat-label">Shortlisted</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fas fa-bookmark"></i></div>
+      <div><div class="stat-value">{{ saved_jobs|length }}</div><div class="stat-label">Saved Jobs</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between">
+        <span><i class="fas fa-file-alt me-2 text-primary"></i>Recent Applications</span>
+        <a href="{% url 'my_applications' %}" class="btn btn-outline-primary btn-sm">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% for app in my_applications %}
+        <div class="d-flex align-items-center gap-3 p-3 border-bottom flex-wrap">
+          <div class="company-logo-placeholder flex-shrink-0" style="width:40px;height:40px;font-size:.85rem;border-radius:8px;">
+            {{ app.job.employer.employer_profile.company_name.0 }}
+          </div>
+          <div class="flex-grow-1">
+            <a href="{% url 'job_detail' app.job.pk %}" style="font-weight:700;color:var(--primary);text-decoration:none;font-family:'Syne',sans-serif;font-size:.95rem;">{{ app.job.title }}</a>
+            <div class="small text-muted">{{ app.job.employer.employer_profile.company_name }} &bull; {{ app.applied_at|date:"M d, Y" }}</div>
+          </div>
+          <span class="badge status-{{ app.status }}">{{ app.get_status_display }}</span>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+          <i class="fas fa-paper-plane fa-3x text-muted mb-3"></i>
+          <p class="text-muted">You haven't applied to any jobs yet.</p>
+          <a href="{% url 'job_list' %}" class="btn btn-primary">Browse Jobs</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Recommended Jobs -->
+    <div class="card">
+      <div class="card-header"><i class="fas fa-magic me-2 text-primary"></i>Recommended for You</div>
+      <div class="card-body p-0">
+        {% for job in recommended_jobs %}
+        <div class="d-flex align-items-center gap-3 p-3 border-bottom flex-wrap">
+          <div class="company-logo-placeholder flex-shrink-0" style="width:40px;height:40px;font-size:.85rem;border-radius:8px;">
+            {{ job.employer.employer_profile.company_name.0 }}
+          </div>
+          <div class="flex-grow-1">
+            <a href="{% url 'job_detail' job.pk %}" style="font-weight:700;color:var(--primary);text-decoration:none;font-family:'Syne',sans-serif;font-size:.9rem;">{{ job.title }}</a>
+            <div class="small text-muted">{{ job.employer.employer_profile.company_name }} &bull; {{ job.location }}</div>
+          </div>
+          <div class="d-flex gap-1 align-items-center flex-shrink-0">
+            <span class="badge badge-primary">{{ job.get_job_type_display }}</span>
+            <a href="{% url 'job_detail' job.pk %}" class="btn btn-outline-primary btn-sm">Apply</a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-4"><p class="text-muted small">Complete your profile to get personalized recommendations.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <!-- Profile Completion -->
+    <div class="card mb-4">
+      <div class="card-header"><i class="fas fa-user me-2 text-primary"></i>Profile</div>
+      <div class="card-body">
+        <div class="text-center mb-3">
+          <div class="sidebar-avatar mx-auto mb-2" style="width:60px;height:60px;font-size:1.2rem;">
+            {{ user.first_name.0 }}{{ user.last_name.0 }}
+          </div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;">{{ user.get_full_name }}</div>
+          <div class="small text-muted">
+            {% if user.jobseeker_profile.job_title %}{{ user.jobseeker_profile.job_title }}{% else %}Add your job title{% endif %}
+          </div>
+        </div>
+        <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary w-100 btn-sm">
+          <i class="fas fa-edit me-1"></i>Edit Profile
+        </a>
+      </div>
+    </div>
+
+    <!-- Saved Jobs -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <span><i class="fas fa-bookmark me-2 text-primary"></i>Saved Jobs</span>
+        <a href="{% url 'saved_jobs' %}" class="btn btn-outline-primary btn-sm">All</a>
+      </div>
+      <div class="card-body p-0">
+        {% for saved in saved_jobs %}
+        <div class="p-3 border-bottom">
+          <a href="{% url 'job_detail' saved.job.pk %}" style="font-weight:600;color:var(--primary);text-decoration:none;font-size:.875rem;">{{ saved.job.title }}</a>
+          <div class="small text-muted">{{ saved.job.employer.employer_profile.company_name }}</div>
+        </div>
+        {% empty %}
+        <div class="text-center py-3"><p class="small text-muted">No saved jobs yet.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

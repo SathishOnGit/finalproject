@@ -1,0 +1,101 @@
+{% extends 'recruitment/base.html' %}
+{% block title %}About TalentBridge{% endblock %}
+{% block content %}
+<!-- Hero -->
+<section style="background:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);padding:5rem 0;">
+  <div class="container text-center">
+    <h1 style="color:#fff;font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;margin-bottom:1rem;">About TalentBridge</h1>
+    <p style="color:rgba(255,255,255,0.8);max-width:600px;margin:0 auto;font-size:1.1rem;">
+      An Online Recruitment Platform — Bridging the Gap Between Talent and Opportunity
+    </p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5 align-items-center mb-5">
+      <div class="col-lg-6">
+        <h2 style="font-family:'Syne',sans-serif;font-weight:800;color:var(--primary);">Our Mission</h2>
+        <p class="text-muted" style="line-height:1.9;margin-top:1rem;">
+          TalentBridge was built to simplify and digitalize the recruitment process for both job seekers and employers.
+          We believe that finding the right job — or the right candidate — should be efficient, transparent, and accessible to everyone.
+        </p>
+        <p class="text-muted" style="line-height:1.9;">
+          Developed using Python and the Django framework, TalentBridge provides a secure, scalable, and user-friendly
+          platform that connects talented professionals with leading organizations across India.
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="card text-center p-3">
+              <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--primary-light);">500+</div>
+              <div class="text-muted small">Job Listings</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card text-center p-3">
+              <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent-dark);">200+</div>
+              <div class="text-muted small">Companies</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card text-center p-3">
+              <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--success);">1000+</div>
+              <div class="text-muted small">Job Seekers</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card text-center p-3">
+              <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--purple);">300+</div>
+              <div class="text-muted small">Placed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="card mb-5">
+      <div class="card-header"><i class="fas fa-code me-2"></i>Technology Stack</div>
+      <div class="card-body">
+        <div class="row g-3 text-center">
+          <div class="col-6 col-md-3">
+            <div style="font-size:2.5rem;margin-bottom:.5rem;">🐍</div>
+            <div style="font-weight:700;color:var(--primary);">Python 3</div>
+            <div class="small text-muted">Backend Language</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div style="font-size:2.5rem;margin-bottom:.5rem;">🎸</div>
+            <div style="font-weight:700;color:var(--primary);">Django</div>
+            <div class="small text-muted">Web Framework</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div style="font-size:2.5rem;margin-bottom:.5rem;">🗄️</div>
+            <div style="font-weight:700;color:var(--primary);">SQLite / PostgreSQL</div>
+            <div class="small text-muted">Database</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div style="font-size:2.5rem;margin-bottom:.5rem;">🎨</div>
+            <div style="font-weight:700;color:var(--primary);">HTML/CSS/Bootstrap</div>
+            <div class="small text-muted">Frontend</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <h3 style="font-family:'Syne',sans-serif;font-weight:800;text-align:center;margin-bottom:2rem;">Key Features</h3>
+    <div class="row g-4">
+     {% for feature in features %}
+      <div class="col-md-3 col-6 text-center">
+        <div style="width:56px;height:56px;background:rgba(37,99,168,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 0.75rem;font-size:1.3rem;">
+          <i class="fas fa-check" style="color:var(--primary-light);"></i>
+        </div>
+        <div style="font-weight:600;font-size:.9rem;">{{ feature }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

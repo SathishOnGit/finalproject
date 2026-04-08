@@ -1,0 +1,112 @@
+{% extends 'recruitment/base.html' %}
+
+{% block title %}Register - TalentBridge{% endblock %}
+
+{% block content %}
+<div class="py-5" style="background:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);min-height:100vh;">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="text-center mb-4">
+          <a href="{% url 'home' %}" style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:#fff;text-decoration:none;">
+            Talent<span style="color:var(--accent)">Bridge</span>
+          </a>
+          <p style="color:rgba(255,255,255,0.7);margin-top:.5rem;">Join thousands of professionals and employers.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-body p-4 p-md-5">
+            <h4 class="mb-4" style="font-family:'Syne',sans-serif;">Create Your Account</h4>
+
+            <form method="POST" novalidate>
+              {% csrf_token %}
+
+              <!-- Role Selection -->
+              <div class="mb-4">
+                <label class="form-label fw-bold">I am a...</label>
+                <div class="row g-3">
+                  <div class="col-6">
+                    <input type="radio" name="role" value="jobseeker" id="role_seeker" class="d-none" {% if not form.role.value or form.role.value == 'jobseeker' %}checked{% endif %}>
+                    <label for="role_seeker" class="role-card" style="cursor:pointer;border:2px solid var(--border);border-radius:var(--radius);padding:1.25rem;text-align:center;display:block;transition:var(--transition);">
+                      <div style="font-size:2rem;margin-bottom:.5rem;">🧑‍💼</div>
+                      <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--primary);">Job Seeker</div>
+                      <small class="text-muted">Find opportunities</small>
+                    </label>
+                  </div>
+                  <div class="col-6">
+                    <input type="radio" name="role" value="employer" id="role_employer" class="d-none">
+                    <label for="role_employer" class="role-card" style="cursor:pointer;border:2px solid var(--border);border-radius:var(--radius);padding:1.25rem;text-align:center;display:block;transition:var(--transition);">
+                      <div style="font-size:2rem;margin-bottom:.5rem;">🏢</div>
+                      <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--primary);">Employer</div>
+                      <small class="text-muted">Hire talent</small>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-6">
+                  <label class="form-label">First Name</label>
+                  {{ form.first_name }}
+                  {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Last Name</label>
+                  {{ form.last_name }}
+                  {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Email Address</label>
+                  {{ form.email }}
+                  {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Username</label>
+                  {{ form.username }}
+                  {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Password</label>
+                  {{ form.password1 }}
+                  {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Confirm Password</label>
+                  {{ form.password2 }}
+                  {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors.0 }}</div>{% endif %}
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 py-2 mt-4">
+                <i class="fas fa-user-plus me-2"></i>Create Account
+              </button>
+            </form>
+
+            <p class="text-center text-muted mt-4 mb-0" style="font-size:.875rem;">
+              Already have an account? <a href="{% url 'login' %}" style="font-weight:600;">Sign in here</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+input[type="radio"]:checked + label.role-card {
+  border-color: var(--primary-light) !important;
+  background: rgba(37,99,168,0.05);
+}
+</style>
+<script>
+document.querySelectorAll('input[name="role"]').forEach(radio => {
+  radio.addEventListener('change', function() {
+    document.querySelectorAll('.role-card').forEach(c => c.style.borderColor = 'var(--border)');
+    if (this.checked) this.nextElementSibling.style.borderColor = 'var(--primary-light)';
+  });
+});
+// Init
+const checked = document.querySelector('input[name="role"]:checked');
+if (checked) checked.nextElementSibling.style.borderColor = 'var(--primary-light)';
+</script>
+{% endblock %}

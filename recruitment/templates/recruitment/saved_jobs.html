@@ -1,0 +1,49 @@
+{% extends 'recruitment/dashboard_base.html' %}
+{% block title %}Saved Jobs - TalentBridge{% endblock %}
+{% block page_title %}Saved Jobs{% endblock %}
+{% block content %}
+{% if saved_jobs %}
+<div class="row g-3">
+  {% for saved in saved_jobs %}
+  <div class="col-12">
+    <div class="job-card d-flex align-items-center gap-3 flex-wrap">
+      <div class="company-logo-placeholder" style="width:46px;height:46px;font-size:.9rem;border-radius:8px;flex-shrink:0;">
+        {{ saved.job.employer.employer_profile.company_name.0 }}
+      </div>
+      <div class="flex-grow-1">
+        <a href="{% url 'job_detail' saved.job.pk %}" style="font-family:'Syne',sans-serif;font-weight:700;color:var(--primary);text-decoration:none;font-size:.95rem;">{{ saved.job.title }}</a>
+        <div class="small text-muted">{{ saved.job.employer.employer_profile.company_name }} &bull; {{ saved.job.location }}</div>
+      </div>
+      <div class="d-flex gap-2 align-items-center flex-shrink-0">
+        <span class="badge badge-primary">{{ saved.job.get_job_type_display }}</span>
+        <span class="badge badge-success">{{ saved.job.get_salary_range }}</span>
+        <a href="{% url 'job_detail' saved.job.pk %}" class="btn btn-primary btn-sm">Apply</a>
+        <button class="btn btn-outline-danger btn-sm save-toggle" data-job-id="{{ saved.job.pk }}">
+          <i class="fas fa-bookmark"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="fas fa-bookmark fa-4x text-muted mb-4"></i>
+  <h4 style="font-family:'Syne',sans-serif;">No saved jobs</h4>
+  <p class="text-muted">Save jobs you're interested in to apply later.</p>
+  <a href="{% url 'job_list' %}" class="btn btn-primary btn-lg mt-2">Browse Jobs</a>
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelectorAll('.save-toggle').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const jobId = this.dataset.jobId;
+    fetch(`/jobs/${jobId}/save/`, {
+      method: 'POST', headers: {'X-CSRFToken': '{{ csrf_token }}'},
+    }).then(() => location.reload());
+  });
+});
+</script>
+{% endblock %}

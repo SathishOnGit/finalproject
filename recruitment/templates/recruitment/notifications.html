@@ -1,0 +1,29 @@
+{% extends 'recruitment/dashboard_base.html' %}
+{% block title %}Notifications - TalentBridge{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block content %}
+{% if notifications %}
+<div class="card">
+  <div class="card-body p-0">
+    {% for notif in notifications %}
+    <div class="d-flex gap-3 p-3 border-bottom align-items-start">
+      <div style="width:40px;height:40px;border-radius:50%;background:{% if notif.notification_type == 'application' %}rgba(37,99,168,0.1){% elif notif.notification_type == 'interview' %}rgba(124,58,237,0.1){% else %}rgba(22,163,74,0.1){% endif %};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fas fa-{% if notif.notification_type == 'application' %}file-alt{% elif notif.notification_type == 'interview' %}calendar-check{% else %}bell{% endif %}" style="color:var(--primary-light);"></i>
+      </div>
+      <div class="flex-grow-1">
+        <div style="font-weight:600;font-family:'Syne',sans-serif;font-size:.9rem;">{{ notif.title }}</div>
+        <div class="small text-muted">{{ notif.message }}</div>
+        <div class="small text-muted mt-1"><i class="fas fa-clock me-1"></i>{{ notif.created_at|timesince }} ago</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="fas fa-bell fa-4x text-muted mb-4"></i>
+  <h4 style="font-family:'Syne',sans-serif;">No notifications</h4>
+  <p class="text-muted">You're all caught up!</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'recruitment/dashboard_base.html' %}
+{% block title %}Applications for {{ job.title }} - TalentBridge{% endblock %}
+{% block page_title %}Applications: {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <p class="text-muted mb-1">{{ applications|length }} application{% if applications|length != 1 %}s{% endif %} received</p>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'manage_applications' job.pk %}" class="btn btn-sm {% if not current_status %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+      {% for value, label in status_choices %}
+      <a href="?status={{ value }}" class="btn btn-sm {% if current_status == value %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <a href="{% url 'employer_jobs' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back to Jobs</a>
+</div>
+
+{% if applications %}
+<div class="row g-3">
+  {% for app in applications %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="row align-items-start g-3">
+          <div class="col-auto">
+            <div class="sidebar-avatar" style="width:50px;height:50px;font-size:1rem;flex-shrink:0;">
+              {{ app.applicant.first_name.0 }}{{ app.applicant.last_name.0 }}
+            </div>
+          </div>
+          <div class="col">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+              <div>
+                <h6 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:2px;">{{ app.applicant.get_full_name }}</h6>
+                <div class="text-muted small">{{ app.applicant.email }}</div>
+                {% if app.applicant.jobseeker_profile.job_title %}
+                <div class="small text-muted">{{ app.applicant.jobseeker_profile.job_title }}</div>
+                {% endif %}
+              </div>
+              <span class="badge status-{{ app.status }}" style="font-size:.8rem;padding:5px 12px;">{{ app.get_status_display }}</span>
+            </div>
+
+            <div class="d-flex gap-3 mt-2 flex-wrap">
+              {% if app.applicant.jobseeker_profile.experience_years is not None %}
+              <span class="small text-muted"><i class="fas fa-briefcase me-1"></i>{{ app.applicant.jobseeker_profile.experience_years }} yrs exp</span>
+              {% endif %}
+              {% if app.applicant.jobseeker_profile.skills %}
+              <span class="small text-muted"><i class="fas fa-code me-1"></i>{{ app.applicant.jobseeker_profile.skills|truncatechars:60 }}</span>
+              {% endif %}
+              <span class="small text-muted"><i class="fas fa-calendar me-1"></i>Applied {{ app.applied_at|date:"M d, Y" }}</span>
+            </div>
+
+            {% if app.cover_letter %}
+            <div class="mt-2 p-2" style="background:var(--bg);border-radius:8px;font-size:.85rem;">
+              <strong>Cover Letter:</strong> {{ app.cover_letter|truncatechars:200 }}
+            </div>
+            {% endif %}
+
+            <div class="mt-3 d-flex gap-2 flex-wrap">
+              {% if app.resume %}
+              <a href="{{ app.resume.url }}" target="_blank" class="btn btn-outline-primary btn-sm"><i class="fas fa-file-pdf me-1"></i>Resume</a>
+              {% elif app.applicant.jobseeker_profile.resume %}
+              <a href="{{ app.applicant.jobseeker_profile.resume.url }}" target="_blank" class="btn btn-outline-primary btn-sm"><i class="fas fa-file-pdf me-1"></i>Profile Resume</a>
+              {% endif %}
+
+              <!-- Status Update Form -->
+              <div class="d-flex gap-2 align-items-center ms-auto flex-wrap">
+                <form method="POST" action="{% url 'update_application_status' app.pk %}" class="d-flex gap-2 align-items-center flex-wrap">
+                  {% csrf_token %}
+                  <select name="status" class="form-select form-select-sm" style="width:auto;">
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if app.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <input type="text" name="notes" class="form-control form-control-sm" placeholder="Note (optional)" style="width:180px;">
+                  <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="fas fa-users fa-4x text-muted mb-4"></i>
+  <h4 style="font-family:'Syne',sans-serif;">No applications yet</h4>
+  <p class="text-muted">Share your job posting to attract candidates.</p>
+</div>
+{% endif %}
+{% endblock %}

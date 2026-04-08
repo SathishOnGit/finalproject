@@ -1,0 +1,114 @@
+{% extends 'recruitment/base.html' %}
+{% block title %}{{ viewed_user.get_full_name }} - TalentBridge{% endblock %}
+
+{% block content %}
+<div class="py-4" style="background:var(--primary);">
+  <div class="container">
+    <div class="d-flex align-items-center gap-4">
+      <div class="sidebar-avatar" style="width:72px;height:72px;font-size:1.6rem;">
+        {{ viewed_user.first_name.0 }}{{ viewed_user.last_name.0 }}
+      </div>
+      <div>
+        <h1 style="color:#fff;font-family:'Syne',sans-serif;font-weight:800;margin-bottom:.25rem;">{{ viewed_user.get_full_name }}</h1>
+        <p style="color:rgba(255,255,255,0.8);margin:0;">@{{ viewed_user.username }} &bull;
+          {% if profile.is_jobseeker %}Job Seeker{% else %}Employer{% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        {% if profile.bio %}
+        <div class="card mb-4">
+          <div class="card-header"><i class="fas fa-user me-2"></i>About</div>
+          <div class="card-body"><p style="line-height:1.8;">{{ profile.bio }}</p></div>
+        </div>
+        {% endif %}
+
+        {% if profile.is_jobseeker and viewed_user.jobseeker_profile %}
+        {% with js=viewed_user.jobseeker_profile %}
+        {% if js.skills %}
+        <div class="card mb-4">
+          <div class="card-header"><i class="fas fa-code me-2"></i>Skills</div>
+          <div class="card-body">
+            <div class="d-flex flex-wrap gap-2">
+              {% for skill in js.get_skills_list %}
+              <span class="badge badge-primary" style="font-size:.82rem;padding:6px 12px;">{{ skill }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+        {% if js.education %}
+        <div class="card mb-4">
+          <div class="card-header"><i class="fas fa-graduation-cap me-2"></i>Education</div>
+          <div class="card-body"><p style="line-height:1.8;margin:0;">{{ js.education|linebreaks }}</p></div>
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% endif %}
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header"><i class="fas fa-info-circle me-2"></i>Details</div>
+          <div class="card-body">
+            <div class="d-flex flex-column gap-3">
+              {% if profile.location %}
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fas fa-map-marker-alt mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">Location</div><div style="font-weight:600;">{{ profile.location }}</div></div>
+              </div>
+              {% endif %}
+              {% if profile.phone %}
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fas fa-phone mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">Phone</div><div style="font-weight:600;">{{ profile.phone }}</div></div>
+              </div>
+              {% endif %}
+              {% if profile.is_jobseeker and viewed_user.jobseeker_profile %}
+              {% with js=viewed_user.jobseeker_profile %}
+              {% if js.experience_years %}
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fas fa-briefcase mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">Experience</div><div style="font-weight:600;">{{ js.experience_years }} years</div></div>
+              </div>
+              {% endif %}
+              {% if js.expected_salary %}
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fas fa-rupee-sign mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">Expected Salary</div><div style="font-weight:600;">{{ js.expected_salary }}</div></div>
+              </div>
+              {% endif %}
+              {% if js.linkedin_url %}
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fab fa-linkedin mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">LinkedIn</div><a href="{{ js.linkedin_url }}" target="_blank" style="font-weight:600;">View Profile</a></div>
+              </div>
+              {% endif %}
+              {% if js.github_url %}
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fab fa-github mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">GitHub</div><a href="{{ js.github_url }}" target="_blank" style="font-weight:600;">View Profile</a></div>
+              </div>
+              {% endif %}
+              {% endwith %}
+              {% endif %}
+              {% if profile.is_employer and viewed_user.employer_profile %}
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fas fa-building mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">Company</div><div style="font-weight:600;">{{ viewed_user.employer_profile.company_name }}</div></div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

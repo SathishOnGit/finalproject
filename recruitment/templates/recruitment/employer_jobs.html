@@ -1,0 +1,85 @@
+{% extends 'recruitment/dashboard_base.html' %}
+{% block title %}My Job Listings - TalentBridge{% endblock %}
+{% block page_title %}My Job Listings{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <p class="text-muted mb-0">{{ jobs|length }} job{% if jobs|length != 1 %}s{% endif %} posted</p>
+  <a href="{% url 'post_job' %}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Post New Job</a>
+</div>
+
+{% if jobs %}
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Job Title</th>
+            <th>Type</th>
+            <th>Location</th>
+            <th>Applications</th>
+            <th>Status</th>
+            <th>Posted</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+          <tr>
+            <td>
+              <a href="{% url 'job_detail' job.pk %}" style="font-weight:600;color:var(--primary);text-decoration:none;">
+                {{ job.title }}
+              </a>
+              {% if job.is_featured %}<span class="badge badge-accent ms-1">Featured</span>{% endif %}
+            </td>
+            <td><span class="badge badge-secondary">{{ job.get_job_type_display }}</span></td>
+            <td class="text-muted small">{{ job.location }}</td>
+            <td>
+              <a href="{% url 'manage_applications' job.pk %}" style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--primary-light);text-decoration:none;">
+                {{ job.app_count }}
+              </a>
+              <span class="text-muted small"> applicants</span>
+            </td>
+            <td>
+              {% if job.is_active %}
+              <span class="badge badge-success">Active</span>
+              {% else %}
+              <span class="badge badge-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-muted small">{{ job.created_at|date:"M d, Y" }}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{% url 'manage_applications' job.pk %}" class="btn btn-primary btn-sm" title="Manage Applications">
+                  <i class="fas fa-users"></i>
+                </a>
+                <a href="{% url 'edit_job' job.pk %}" class="btn btn-outline-secondary btn-sm" title="Edit">
+                  <i class="fas fa-edit"></i>
+                </a>
+                <form method="POST" action="{% url 'delete_job' job.pk %}" onsubmit="return confirm('Delete this job? This cannot be undone.')">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="fas fa-briefcase fa-4x text-muted mb-4"></i>
+  <h4 style="font-family:'Syne',sans-serif;">No jobs posted yet</h4>
+  <p class="text-muted">Start posting jobs to attract talented candidates.</p>
+  <a href="{% url 'post_job' %}" class="btn btn-primary btn-lg mt-2">
+    <i class="fas fa-plus me-2"></i>Post Your First Job
+  </a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'recruitment/dashboard_base.html' %}
+{% block title %}My Applications - TalentBridge{% endblock %}
+{% block page_title %}My Applications{% endblock %}
+
+{% block content %}
+<!-- Status Filter Tabs -->
+<div class="card mb-4">
+  <div class="card-body py-2 px-3">
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'my_applications' %}" class="btn btn-sm {% if not current_status %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        All
+      </a>
+      {% for value, label in status_choices %}
+      <a href="?status={{ value }}" class="btn btn-sm {% if current_status == value %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if applications %}
+<div class="row g-3">
+  {% for app in applications %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="row align-items-center g-3">
+          <div class="col-auto">
+            <div class="company-logo-placeholder" style="width:50px;height:50px;font-size:1rem;border-radius:10px;">
+              {{ app.job.employer.employer_profile.company_name.0 }}
+            </div>
+          </div>
+          <div class="col">
+            <h6 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:2px;">
+              <a href="{% url 'job_detail' app.job.pk %}" style="color:var(--primary);text-decoration:none;">{{ app.job.title }}</a>
+            </h6>
+            <div class="text-muted small">
+              {{ app.job.employer.employer_profile.company_name }} &bull;
+              {{ app.job.location }} &bull;
+              Applied {{ app.applied_at|date:"M d, Y" }}
+            </div>
+            {% if app.employer_notes %}
+            <div class="mt-2 small" style="background:rgba(37,99,168,0.05);border-left:3px solid var(--primary-light);padding:6px 10px;border-radius:0 4px 4px 0;">
+              <strong>Employer Note:</strong> {{ app.employer_notes }}
+            </div>
+            {% endif %}
+            {% if app.interview_date %}
+            <div class="mt-2 small" style="background:rgba(124,58,237,0.05);border-left:3px solid var(--purple);padding:6px 10px;border-radius:0 4px 4px 0;">
+              <i class="fas fa-calendar me-1" style="color:var(--purple);"></i>
+              <strong>Interview:</strong> {{ app.interview_date|date:"F d, Y g:i A" }}
+            </div>
+            {% endif %}
+          </div>
+          <div class="col-auto text-end">
+            <span class="badge status-{{ app.status }} d-block mb-2" style="font-size:.8rem;padding:6px 12px;">
+              {{ app.get_status_display }}
+            </span>
+            <div class="d-flex gap-1 justify-content-end">
+              <a href="{% url 'application_detail' app.pk %}" class="btn btn-outline-primary btn-sm">View</a>
+              {% if app.status == 'applied' %}
+              <form method="POST" action="{% url 'withdraw_application' app.pk %}" onsubmit="return confirm('Withdraw this application?')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="fas fa-file-alt fa-4x text-muted mb-4"></i>
+  <h4 style="font-family:'Syne',sans-serif;">No applications yet</h4>
+  <p class="text-muted">Start applying to jobs that match your skills and interests.</p>
+  <a href="{% url 'job_list' %}" class="btn btn-primary btn-lg mt-2">
+    <i class="fas fa-search me-2"></i>Browse Jobs
+  </a>
+</div>
+{% endif %}
+{% endblock %}

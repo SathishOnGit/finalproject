@@ -1,0 +1,283 @@
+{% extends 'recruitment/base.html' %}
+{% block title %}{{ job.title }} - TalentBridge{% endblock %}
+
+{% block content %}
+<div class="py-4" style="background:var(--primary);">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-3" style="--bs-breadcrumb-divider-color:rgba(255,255,255,0.4);">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" style="color:rgba(255,255,255,0.7);">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'job_list' %}" style="color:rgba(255,255,255,0.7);">Jobs</a></li>
+        <li class="breadcrumb-item active" style="color:#fff;">{{ job.title }}</li>
+      </ol>
+    </nav>
+    <div class="row align-items-center">
+      <div class="col-auto">
+        {% if job.employer.employer_profile.company_logo %}
+        <img src="{{ job.employer.employer_profile.company_logo.url }}" style="width:72px;height:72px;border-radius:12px;object-fit:contain;background:#fff;padding:6px;border:2px solid rgba(255,255,255,0.2);" alt="">
+        {% else %}
+        <div style="width:72px;height:72px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--primary);">
+          {{ job.employer.employer_profile.company_name.0 }}
+        </div>
+        {% endif %}
+      </div>
+      <div class="col">
+        <h1 style="color:#fff;font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;margin-bottom:.25rem;">{{ job.title }}</h1>
+        <p style="color:rgba(255,255,255,0.8);margin:0;">
+          <a href="{% url 'company_detail' job.employer.employer_profile.pk %}" style="color:rgba(255,255,255,0.9);font-weight:600;text-decoration:none;">
+            {{ job.employer.employer_profile.company_name }}
+          </a>
+          &nbsp;&bull;&nbsp;{{ job.location }}
+        </p>
+      </div>
+      <div class="col-auto d-flex gap-2 flex-wrap">
+        {% if user.is_authenticated and user.profile.is_jobseeker %}
+        {% if has_applied %}
+        <span class="btn btn-success btn-lg" style="cursor:default;">
+          <i class="fas fa-check"></i> Applied
+        </span>
+        {% else %}
+        <a href="{% url 'apply_job' job.pk %}" class="btn btn-accent btn-lg">
+          <i class="fas fa-paper-plane"></i> Apply Now
+        </a>
+        {% endif %}
+        <button class="btn btn-lg save-toggle {% if is_saved %}btn-success{% else %}btn-outline-secondary{% endif %}" data-job-id="{{ job.pk }}"
+          style="{% if not is_saved %}border-color:rgba(255,255,255,0.4);color:#fff;background:transparent;{% endif %}">
+          <i class="{% if is_saved %}fas{% else %}far{% endif %} fa-bookmark"></i>
+          {% if is_saved %}Saved{% else %}Save{% endif %}
+        </button>
+        {% elif not user.is_authenticated %}
+        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-accent btn-lg">
+          <i class="fas fa-sign-in-alt"></i> Login to Apply
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="py-4">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Main Content -->
+      <div class="col-lg-8">
+        <!-- Quick Info -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-6 col-md-3 text-center">
+                <div style="color:var(--primary-light);font-size:1.5rem;margin-bottom:.5rem;"><i class="fas fa-briefcase"></i></div>
+                <div class="small text-muted">Job Type</div>
+                <div style="font-weight:600;font-size:.9rem;">{{ job.get_job_type_display }}</div>
+              </div>
+              <div class="col-6 col-md-3 text-center">
+                <div style="color:var(--primary-light);font-size:1.5rem;margin-bottom:.5rem;"><i class="fas fa-layer-group"></i></div>
+                <div class="small text-muted">Experience</div>
+                <div style="font-weight:600;font-size:.9rem;">{{ job.get_experience_level_display }}</div>
+              </div>
+              <div class="col-6 col-md-3 text-center">
+                <div style="color:var(--primary-light);font-size:1.5rem;margin-bottom:.5rem;"><i class="fas fa-rupee-sign"></i></div>
+                <div class="small text-muted">Salary</div>
+                <div style="font-weight:600;font-size:.9rem;">{{ job.get_salary_range }}</div>
+              </div>
+              <div class="col-6 col-md-3 text-center">
+                <div style="color:var(--primary-light);font-size:1.5rem;margin-bottom:.5rem;"><i class="fas fa-door-open"></i></div>
+                <div class="small text-muted">Openings</div>
+                <div style="font-weight:600;font-size:.9rem;">{{ job.openings }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="card mb-4">
+          <div class="card-header"><i class="fas fa-file-alt me-2"></i>Job Description</div>
+          <div class="card-body">
+            <div style="line-height:1.8;color:var(--text);">{{ job.description|linebreaks }}</div>
+          </div>
+        </div>
+
+        <!-- Requirements -->
+        <div class="card mb-4">
+          <div class="card-header"><i class="fas fa-list-check me-2"></i>Requirements</div>
+          <div class="card-body">
+            <div style="line-height:1.8;">{{ job.requirements|linebreaks }}</div>
+          </div>
+        </div>
+
+        {% if job.responsibilities %}
+        <div class="card mb-4">
+          <div class="card-header"><i class="fas fa-tasks me-2"></i>Responsibilities</div>
+          <div class="card-body">
+            <div style="line-height:1.8;">{{ job.responsibilities|linebreaks }}</div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Skills -->
+        <div class="card mb-4">
+          <div class="card-header"><i class="fas fa-code me-2"></i>Skills Required</div>
+          <div class="card-body">
+            <div class="d-flex flex-wrap gap-2">
+              {% for skill in skills %}
+              <span class="badge badge-primary" style="font-size:.82rem;padding:6px 12px;">{{ skill }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Apply CTA -->
+        {% if user.is_authenticated and user.profile.is_jobseeker %}
+        <div class="card" style="background:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);border:none;">
+          <div class="card-body text-center py-4">
+            <h5 style="color:#fff;font-family:'Syne',sans-serif;margin-bottom:.75rem;">Ready to Apply?</h5>
+            <p style="color:rgba(255,255,255,0.8);margin-bottom:1.5rem;">Don't miss this opportunity. Apply today!</p>
+            {% if has_applied %}
+            <span class="btn btn-success btn-lg"><i class="fas fa-check me-2"></i>Already Applied</span>
+            {% elif job.is_expired %}
+            <span class="btn btn-secondary btn-lg">Application Deadline Passed</span>
+            {% else %}
+            <a href="{% url 'apply_job' job.pk %}" class="btn btn-accent btn-lg">
+              <i class="fas fa-paper-plane me-2"></i>Apply Now
+            </a>
+            {% endif %}
+          </div>
+        </div>
+        {% elif not user.is_authenticated %}
+        <div class="card text-center" style="border:2px dashed var(--border);">
+          <div class="card-body py-4">
+            <p class="text-muted mb-3">Sign in to apply for this job</p>
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary">Login to Apply</a>
+            <span class="mx-2 text-muted">or</span>
+            <a href="{% url 'register' %}" class="btn btn-outline-primary">Create Account</a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <!-- Job Overview -->
+        <div class="card mb-4">
+          <div class="card-header"><i class="fas fa-info-circle me-2"></i>Job Overview</div>
+          <div class="card-body">
+            <div class="d-flex flex-column gap-3">
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fas fa-map-marker-alt mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">Location</div><div style="font-weight:600;font-size:.9rem;">{{ job.location }}</div></div>
+              </div>
+              {% if job.category %}
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fas fa-tag mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">Category</div><div style="font-weight:600;font-size:.9rem;">{{ job.category.name }}</div></div>
+              </div>
+              {% endif %}
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fas fa-calendar mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">Posted On</div><div style="font-weight:600;font-size:.9rem;">{{ job.created_at|date:"F d, Y" }}</div></div>
+              </div>
+              {% if job.deadline %}
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fas fa-hourglass-end mt-1" style="color:{% if job.is_expired %}var(--danger){% else %}var(--warning){% endif %};width:16px;"></i>
+                <div>
+                  <div class="small text-muted">Deadline</div>
+                  <div style="font-weight:600;font-size:.9rem;color:{% if job.is_expired %}var(--danger){% else %}var(--text){% endif %};">
+                    {{ job.deadline|date:"F d, Y" }}
+                    {% if job.is_expired %}<span class="badge badge-danger ms-1">Expired</span>{% endif %}
+                  </div>
+                </div>
+              </div>
+              {% endif %}
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fas fa-eye mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">Views</div><div style="font-weight:600;font-size:.9rem;">{{ job.views }}</div></div>
+              </div>
+              <div class="d-flex gap-3 align-items-start">
+                <i class="fas fa-users mt-1" style="color:var(--primary-light);width:16px;"></i>
+                <div><div class="small text-muted">Applicants</div><div style="font-weight:600;font-size:.9rem;">{{ job.application_count }}</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Company Info -->
+        <div class="card mb-4">
+          <div class="card-header"><i class="fas fa-building me-2"></i>About the Company</div>
+          <div class="card-body">
+            <div class="text-center mb-3">
+              <div style="width:56px;height:56px;border-radius:10px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:#fff;margin:0 auto 0.75rem;">
+                {{ job.employer.employer_profile.company_name.0 }}
+              </div>
+              <h6 style="font-family:'Syne',sans-serif;font-weight:700;">{{ job.employer.employer_profile.company_name }}</h6>
+              {% if job.employer.employer_profile.industry %}<p class="small text-muted mb-0">{{ job.employer.employer_profile.industry }}</p>{% endif %}
+            </div>
+            {% if job.employer.employer_profile.company_description %}
+            <p class="small text-muted">{{ job.employer.employer_profile.company_description|truncatechars:150 }}</p>
+            {% endif %}
+            <div class="d-flex flex-column gap-2">
+              {% if job.employer.employer_profile.company_size %}
+              <div class="small"><i class="fas fa-users me-2 text-muted"></i>{{ job.employer.employer_profile.get_company_size_display }}</div>
+              {% endif %}
+              {% if job.employer.employer_profile.headquarters %}
+              <div class="small"><i class="fas fa-map-pin me-2 text-muted"></i>{{ job.employer.employer_profile.headquarters }}</div>
+              {% endif %}
+              {% if job.employer.employer_profile.company_website %}
+              <div class="small"><i class="fas fa-globe me-2 text-muted"></i><a href="{{ job.employer.employer_profile.company_website }}" target="_blank">Company Website</a></div>
+              {% endif %}
+            </div>
+            <a href="{% url 'company_detail' job.employer.employer_profile.pk %}" class="btn btn-outline-primary w-100 btn-sm mt-3">View Company Profile</a>
+          </div>
+        </div>
+
+        <!-- Similar Jobs -->
+        {% if similar_jobs %}
+        <div class="card">
+          <div class="card-header"><i class="fas fa-th me-2"></i>Similar Jobs</div>
+          <div class="card-body p-0">
+            {% for sjob in similar_jobs %}
+            <div class="p-3 border-bottom">
+              <a href="{% url 'job_detail' sjob.pk %}" style="font-weight:600;color:var(--primary);text-decoration:none;font-size:.875rem;">{{ sjob.title }}</a>
+              <div class="small text-muted">{{ sjob.employer.employer_profile.company_name }} &bull; {{ sjob.location }}</div>
+              <div class="mt-1">
+                <span class="badge badge-secondary" style="font-size:.7rem;">{{ sjob.get_job_type_display }}</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const saveBtn = document.querySelector('.save-toggle');
+if (saveBtn) {
+  saveBtn.addEventListener('click', function() {
+    const jobId = this.dataset.jobId;
+    fetch(`/jobs/${jobId}/save/`, {
+      method: 'POST',
+      headers: {'X-CSRFToken': '{{ csrf_token }}'},
+    })
+    .then(r => r.json())
+    .then(data => {
+      const icon = this.querySelector('i');
+      if (data.saved) {
+        icon.className = 'fas fa-bookmark';
+        this.classList.remove('btn-outline-secondary');
+        this.classList.add('btn-success');
+        this.innerHTML = '<i class="fas fa-bookmark"></i> Saved';
+      } else {
+        icon.className = 'far fa-bookmark';
+        this.classList.remove('btn-success');
+        this.classList.add('btn-outline-secondary');
+        this.innerHTML = '<i class="far fa-bookmark"></i> Save';
+      }
+    });
+  });
+}
+</script>
+{% endblock %}

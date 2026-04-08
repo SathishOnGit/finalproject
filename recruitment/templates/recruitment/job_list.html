@@ -1,0 +1,174 @@
+{% extends 'recruitment/base.html' %}
+{% block title %}Browse Jobs - TalentBridge{% endblock %}
+
+{% block content %}
+<!-- Search Header -->
+<section style="background:var(--primary);padding:3rem 0 2rem;">
+  <div class="container">
+    <h1 style="color:#fff;font-family:'Syne',sans-serif;font-weight:800;margin-bottom:1.5rem;">Find Your Perfect Job</h1>
+    <form method="GET" action="{% url 'job_list' %}">
+      <div class="search-box">
+        <i class="fas fa-search text-muted ms-2"></i>
+        {{ form.query }}
+        <div class="search-divider"></div>
+        <i class="fas fa-map-marker-alt text-muted ms-2"></i>
+        {{ form.location }}
+        <button type="submit" class="btn btn-accent px-4">
+          <i class="fas fa-search"></i> Search
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Filters -->
+      <div class="col-lg-3">
+        <div class="card">
+          <div class="card-header"><i class="fas fa-filter me-2"></i>Filters</div>
+          <div class="card-body">
+            <form method="GET" action="{% url 'job_list' %}">
+              <input type="hidden" name="query" value="{{ request.GET.query }}">
+              <input type="hidden" name="location" value="{{ request.GET.location }}">
+
+              <div class="mb-3">
+                <label class="form-label">Job Type</label>
+                {{ form.job_type }}
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Experience Level</label>
+                {{ form.experience }}
+              </div>
+
+              {% if categories %}
+              <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select name="category" class="form-select">
+                  <option value="">All Categories</option>
+                  {% for cat in categories %}
+                  <option value="{{ cat.name }}" {% if request.GET.category == cat.name %}selected{% endif %}>
+                    {{ cat.name }} ({{ cat.job_count }})
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              {% endif %}
+
+              <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+              <a href="{% url 'job_list' %}" class="btn btn-outline-secondary w-100 mt-2">Clear All</a>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job Results -->
+      <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <p class="text-muted mb-0"><strong style="color:var(--primary);">{{ total_count }}</strong> jobs found</p>
+          {% if user.is_authenticated and user.profile.is_employer %}
+          <a href="{% url 'post_job' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Post Job</a>
+          {% endif %}
+        </div>
+
+        {% for job in jobs %}
+        <div class="job-card mb-3 {% if job.is_featured %}featured{% endif %}">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              {% if job.employer.employer_profile.company_logo %}
+              <img src="{{ job.employer.employer_profile.company_logo.url }}" class="company-logo" alt="">
+              {% else %}
+              <div class="company-logo-placeholder">{{ job.employer.employer_profile.company_name.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="col">
+              <div class="d-flex align-items-start justify-content-between gap-2 flex-wrap">
+                <div>
+                  <div class="job-title">
+                    <a href="{% url 'job_detail' job.pk %}">{{ job.title }}</a>
+                    {% if job.is_featured %}<span class="badge badge-accent ms-2">Featured</span>{% endif %}
+                  </div>
+                  <div class="company-name">{{ job.employer.employer_profile.company_name }}</div>
+                </div>
+                {% if user.is_authenticated and user.profile.is_jobseeker %}
+                <button class="btn btn-sm save-btn" data-job-id="{{ job.pk }}" title="Save job"
+                  style="background:none;border:none;color:var(--text-muted);font-size:1.1rem;padding:4px 8px;">
+                  <i class="{% if job in user.saved_jobs.all %}fas{% else %}far{% endif %} fa-bookmark"></i>
+                </button>
+                {% endif %}
+              </div>
+
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <span class="badge badge-primary"><i class="fas fa-map-marker-alt me-1"></i>{{ job.location }}</span>
+                <span class="badge badge-secondary">{{ job.get_job_type_display }}</span>
+                <span class="badge badge-info">{{ job.get_experience_level_display }}</span>
+                {% if job.salary_min or job.salary_max %}
+                <span class="badge badge-success"><i class="fas fa-rupee-sign me-1"></i>{{ job.get_salary_range }}</span>
+                {% endif %}
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="d-flex gap-3">
+                  <small class="text-muted"><i class="fas fa-clock me-1"></i>{{ job.created_at|timesince }} ago</small>
+                  <small class="text-muted"><i class="fas fa-users me-1"></i>{{ job.application_count }} applied</small>
+                  {% if job.openings > 1 %}
+                  <small class="text-muted"><i class="fas fa-door-open me-1"></i>{{ job.openings }} openings</small>
+                  {% endif %}
+                </div>
+                <a href="{% url 'job_detail' job.pk %}" class="btn btn-primary btn-sm">View & Apply</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+          <i class="fas fa-search fa-4x text-muted mb-4"></i>
+          <h4 style="font-family:'Syne',sans-serif;">No jobs found</h4>
+          <p class="text-muted">Try adjusting your search filters or <a href="{% url 'job_list' %}">browse all jobs</a>.</p>
+        </div>
+        {% endfor %}
+
+        <!-- Pagination -->
+        {% if jobs.has_other_pages %}
+        <nav class="mt-4">
+          <ul class="pagination justify-content-center">
+            {% if jobs.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ jobs.previous_page_number }}&{{ request.GET.urlencode }}"><i class="fas fa-chevron-left"></i></a></li>
+            {% endif %}
+            {% for num in jobs.paginator.page_range %}
+            <li class="page-item {% if jobs.number == num %}active{% endif %}">
+              <a class="page-link" href="?page={{ num }}&{{ request.GET.urlencode }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+            {% if jobs.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ jobs.next_page_number }}&{{ request.GET.urlencode }}"><i class="fas fa-chevron-right"></i></a></li>
+            {% endif %}
+          </ul>
+        </nav>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.save-btn').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    e.preventDefault();
+    const jobId = this.dataset.jobId;
+    fetch(`/jobs/${jobId}/save/`, {
+      method: 'POST',
+      headers: {'X-CSRFToken': '{{ csrf_token }}'},
+    })
+    .then(r => r.json())
+    .then(data => {
+      const icon = this.querySelector('i');
+      icon.className = data.saved ? 'fas fa-bookmark' : 'far fa-bookmark';
+    });
+  });
+});
+</script>
+{% endblock %}

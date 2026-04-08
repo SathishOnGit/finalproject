@@ -1,0 +1,31 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('about/', views.about, name='about'),
+    path('contact/', views.contact, name='contact'),
+    path('register/', views.register, name='register'),
+    path('login/', views.user_login, name='login'),
+    path('logout/', views.user_logout, name='logout'),
+    path('dashboard/', views.dashboard, name='dashboard'),
+    path('jobs/', views.job_list, name='job_list'),
+    path('jobs/<int:pk>/', views.job_detail, name='job_detail'),
+    path('jobs/<int:pk>/apply/', views.apply_job, name='apply_job'),
+    path('jobs/<int:pk>/save/', views.save_job, name='save_job'),
+    path('jobs/post/', views.post_job, name='post_job'),
+    path('jobs/<int:pk>/edit/', views.edit_job, name='edit_job'),
+    path('jobs/<int:pk>/delete/', views.delete_job, name='delete_job'),
+    path('my-jobs/', views.employer_jobs, name='employer_jobs'),
+    path('applications/', views.my_applications, name='my_applications'),
+    path('applications/<int:pk>/', views.application_detail, name='application_detail'),
+    path('applications/<int:pk>/withdraw/', views.withdraw_application, name='withdraw_application'),
+    path('jobs/<int:job_pk>/applications/', views.manage_applications, name='manage_applications'),
+    path('applications/<int:pk>/update-status/', views.update_application_status, name='update_application_status'),
+    path('profile/edit/', views.edit_profile, name='edit_profile'),
+    path('profile/<str:username>/', views.public_profile, name='public_profile'),
+    path('saved-jobs/', views.saved_jobs, name='saved_jobs'),
+    path('notifications/', views.notifications, name='notifications'),
+    path('companies/', views.company_list, name='company_list'),
+    path('companies/<int:pk>/', views.company_detail, name='company_detail'),
+]
